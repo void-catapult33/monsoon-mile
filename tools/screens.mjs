@@ -7,4 +7,6 @@ const race=async(name,act,arg,sec)=>{if(!on(name))return;await g.act(act,...(arg
 const page=async(name,f)=>{if(!on(name))return;await M(f);await g.shot(name,14)};
 await page('home',()=>MONSOON.home());await page('garage',()=>{MONSOON.S.car='mirchi';MONSOON.act.garage()});await page('store',()=>{MONSOON.act.shop();MONSOON.act.shopgo(5)});await page('career',()=>{MONSOON.S.car='varuna';MONSOON.act.career()});await page('events',()=>MONSOON.act.district(6));await page('badges',()=>MONSOON.act.badges());
 await race('docks','run','5',14);await race('bazaar','run','20',16);await race('tea','run','45',16);await race('metro','run','65',12);await race('ghat','run','95',14);await race('flood','run','120',16.5);await race('split','dgo','',12);
+await page('extra',()=>{MONSOON.home();MONSOON.act.pick('5','4','3')});
+for(const [n,id,t] of [['dawn','sky-dawn1',13],['noon','metro-noon0',14],['rain','bazaar-rain0',14],['fog','marine-fog0',13],['midnight','tea-night0',14],['check','check',0],['cargo','cargo',14],['chase','chase',9]]){const e=EVENTS.find(e=>e.id===id)||EVENTS.find(e=>e.set===(n==='check'?1:n==='cargo'?2:5)&&e.mode===n&&e.di===(n==='chase'?4:n==='cargo'?5:2));await race(n,'run',String(e.n),t||15)}
 console.log('errors',g.errs.length);await g.b.close();

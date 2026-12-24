@@ -10,7 +10,7 @@ let lastPlace='';function forget(){for(const k in cache){for(const t of [cache[k
 const CITY={dock:1,bazaar:1,marine:1,metro:1,sky:1,flood:1,mile:1};
 
 export class World{
-  constructor(T,D,q,scene){if(lastPlace!==D.id+q.id){forget();lastPlace=D.id+q.id}this.T=T;this.D=D;this.q=q;this.scene=scene;this.root=new THREE.Group();scene.add(this.root);this.chunks=[];this.time=0;this.own=[];this.r=rng(T.seed*17+5);this.night=D.night;this.view=Math.min(q.view,D.fog[1]*1.25);this.flash=0}
+  constructor(T,D,q,scene){if(lastPlace!==D.id+(D.look||'')+q.id){forget();lastPlace=D.id+(D.look||'')+q.id}this.T=T;this.D=D;this.q=q;this.scene=scene;this.root=new THREE.Group();scene.add(this.root);this.chunks=[];this.time=0;this.own=[];this.r=rng(T.seed*17+5);this.night=D.night;this.view=Math.min(q.view,D.fog[1]*1.25);this.flash=0}
   keep(x){this.own.push(x);return x}
   *build(){ // a generator, so the loading bar can move
     const {T,D,q}=this;this.materials();this.makeSky();this.clearance();yield .1;
@@ -116,6 +116,7 @@ export class World{
     if(CITY[st])this.town(i0,i1,ci,cn);else this.country(i0,i1);
     this[st]&&this[st](i0,i1,ci,cn);
     if(!T.closed){const f=Math.floor(T.finish/STEP);if(f>=i0&&f<i1)this.arch(f,true);const s0=Math.floor((T.start+30)/STEP);if(s0>=i0&&s0<i1)this.arch(s0,false)}else if(i0===0)this.arch(0,true);
+    for(const s of this.gates||[]){const f=Math.floor(s/STEP);if(f>=i0&&f<i1)this.arch(f,false)}
     this.mesh(c,B.road,this.m.road);this.mesh(c,B.ground,this.m.ground);this.mesh(c,B.prop,this.m.prop,{cast:true});this.mesh(c,B.leaf,this.m.leaf,{cast:true});this.mesh(c,B.glow,this.m.glow,{recv:false});this.mesh(c,B.shop,this.m.shop);this.mesh(c,B.ad,this.m.ad,{cast:true});this.mesh(c,B.pool,this.m.pool,{recv:false,order:1});this.mesh(c,B.water,this.m.water);
     for(const k in B)if(k[0]==='f')this.mesh(c,B[k],this.m[k],{cast:true});
     if(D.night>.25&&c.lamps.length)this.halos(c);this.B=null;
@@ -258,7 +259,7 @@ export class World{
     if(this.turbines)for(const t of this.turbines)t.rotation.z+=dt*.8;
     if(this.train){const T=this.T,P={};this.train.forEach((g,k)=>{const s=((this.time*24-k*18)%T.len+T.len)%T.len;place(T,s,0,P);g.position.set(P.x,P.y+9.9,P.z);g.rotation.y=Math.atan2(P.tx,P.tz)})}
     if(this.rain){const u=this.rainU;u.t.value=this.time;u.cam.value.copy(cam.position);u.vel.value.copy(vel||V.set(0,0,0))}
-    if(D.id==='flood'||D.id==='mile'){this.flash=Math.max(0,this.flash-dt*3.2);if(Math.random()<dt*.09){this.flash=1;this.thunder=.6+Math.random()*1.8}this.skyU.flash.value=this.flash*(Math.random()*.4+.6)*.8;this.hemi.intensity=D.amb*(this.q.pbr?.75:2.1)*(1+this.flash*1.6);if(this.thunder>0&&(this.thunder-=dt)<=0)this.onThunder&&this.onThunder()}
+    if(D.storm||!D.look&&(D.id==='flood'||D.id==='mile')){this.flash=Math.max(0,this.flash-dt*3.2);if(Math.random()<dt*.09){this.flash=1;this.thunder=.6+Math.random()*1.8}this.skyU.flash.value=this.flash*(Math.random()*.4+.6)*.8;this.hemi.intensity=D.amb*(this.q.pbr?.75:2.1)*(1+this.flash*1.6);if(this.thunder>0&&(this.thunder-=dt)<=0)this.onThunder&&this.onThunder()}
   }
   dispose(){this.scene.remove(this.root);for(const o of this.own)o.dispose();if(this.env)this.env.dispose();this.scene.environment=null}
 }

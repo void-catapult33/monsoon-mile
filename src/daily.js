@@ -1,6 +1,6 @@
 // One race a day. The date picks the road, the rules and a borrowed car, so it is the same on every phone.
 import {rng} from './util.js';
-import {CARS,DISTRICTS,EVENTS,tunedStats} from './data.js';
+import {CARS,DISTRICTS,CAREER,tunedStats} from './data.js';
 
 const MODES_OF_THE_DAY=['sprint','clock','drift','circuit','traffic','sprint','knockout'];
 export const dayNumber=(d=new Date())=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
@@ -16,5 +16,5 @@ export function dailyRace(day=dayNumber()){
 }
 /** Coins for each new star. It follows how far the career has come, so it stays worth driving. */
 export function dailyCoins(isOpen){
-  let best=EVENTS[0];for(const e of EVENTS)if(!e.boss&&isOpen(e))best=e;return Math.round(best.prize*.6/50)*50;
+  let best=CAREER[0];for(const e of CAREER)if(!e.boss&&isOpen(e))best=e;return Math.round(best.prize*.6/50)*50;
 }

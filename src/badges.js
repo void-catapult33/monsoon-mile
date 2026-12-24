@@ -1,10 +1,14 @@
 // Badges: small goals next to the career. Each one pays coins once.
-import {CARS,DISTRICTS,EVENTS,UPGRADES,UP_MAX} from './data.js';
+import {CARS,DISTRICTS,CAREER,EXTRAS,UPGRADES,UP_MAX} from './data.js';
 
-const captains=S=>DISTRICTS.filter((_,i)=>S.stars[EVENTS[i*15+14].id]).length;
+const captains=S=>DISTRICTS.filter((_,i)=>S.stars[CAREER[i*15+14].id]).length;
 const owned=S=>Object.keys(S.own).length;
-const bestDistrict=S=>Math.max(...DISTRICTS.map((_,i)=>EVENTS.slice(i*15,i*15+15).reduce((n,e)=>n+(S.stars[e.id]||0),0)));
+const bestDistrict=S=>Math.max(...DISTRICTS.map((_,i)=>CAREER.slice(i*15,i*15+15).reduce((n,e)=>n+(S.stars[e.id]||0),0)));
 const bestTuned=S=>Math.max(...Object.values(S.own).map(o=>UPGRADES.reduce((n,u)=>n+(o.up?.[u.id]||0),0)));
+
+const extras=S=>EXTRAS.filter(e=>S.stars[e.id]).length;
+const duels=S=>EXTRAS.filter(e=>e.final&&S.stars[e.id]).length;
+const bestExtra=S=>Math.max(...DISTRICTS.map((_,i)=>EXTRAS.slice(i*50,i*50+50).filter(e=>S.stars[e.id]).length));
 
 /* have: how far you are, from the save. need: when it is won. */
 export const BADGES=[
@@ -24,6 +28,11 @@ export const BADGES=[
   {id:'cap5',  name:'Half the city',  text:'Beat 5 captains',                       need:5,   pay:30000, have:captains},
   {id:'cap10', name:'The Monsoon Mile',text:'Beat all 10 captains',                 need:10,  pay:150000,have:captains},
   {id:'all45', name:'Clean sweep',    text:'Take all 45 stars in one district',     need:45,  pay:25000, have:bestDistrict},
+  {id:'duels', name:'Name your time',  text:'Win 5 duels in the extra levels',       need:5,   pay:15000, have:duels},
+  {id:'ex50',  name:'All weathers',    text:'Win 50 extra levels',                   need:50,  pay:20000, have:extras},
+  {id:'ex200', name:'Knows every lamp',text:'Win 200 extra levels',                  need:200, pay:80000, have:extras},
+  {id:'exall', name:'Local legend',    text:'Win all 50 extra levels in one district',need:50, pay:60000, have:bestExtra},
+  {id:'ex500', name:'Nothing left',    text:'Win all 500 extra levels',              need:500, pay:500000,have:extras},
   {id:'km100', name:'Hundred up',     text:'Drive 100 km',                          need:100, pay:5000,  have:S=>Math.floor(S.stats.km)},
   {id:'km1000',name:'Long way home',  text:'Drive 1,000 km',                        need:1000,pay:60000, have:S=>Math.floor(S.stats.km)},
 ];

@@ -1,0 +1,16 @@
+// The extra levels through the real buttons, starting from a save made by 0.2.0.
+import {open,save} from './lib.mjs';let bad=0;const ok=(n,v)=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n)};
+const old=save('medium',{told:['intro'],coins:12345,stars:{dock0:3,dock1:2,dock2:1},best:{dock0:61.5},badges:{first:1},stats:{races:9,wins:2,km:30},day:{date:0,stars:0,n:2,best:0},set:{gfx:'medium'}});
+const g=await open({save:old}),E=(f,a)=>g.p.evaluate(f,a),click=t=>g.p.locator('#ui button:not([disabled])',{hasText:t}).first().click({timeout:5000}),text=()=>E(()=>document.querySelector('#ui').innerText.replace(/\s+/g,' '));
+const finish=async q=>{await g.loaded();await E(q=>{const M=MONSOON,s=M.race.me.stats;M.stage.render=()=>{};M.input.read=()=>M.autopilot(M.race.T,M.race.me,1);M.race.me.stats={...s,top:s.top*q,acc:s.acc*q,grip:s.grip*q};M.race.crack=()=>{};for(let i=0;i<9000&&!M.rc.shown&&!M.race.over;i++)M.advance(1/30)},q);await g.p.waitForFunction('MONSOON.rc.shown')};
+ok('old progress is all there',await E(()=>MONSOON.S.coins===12345&&MONSOON.S.stars.dock0===3&&MONSOON.S.best.dock0===61.5&&MONSOON.S.day.n===2&&!!MONSOON.S.own.mirchi));
+await click('Street career');await g.p.locator('.d').first().click();ok('opens on the career',/Career/.test(await E(()=>document.querySelector('.sets .on').textContent)));ok('six tabs',await E(()=>document.querySelectorAll('.sets button').length)===6);
+await click('Dawn');ok('nine levels are open, the duel is not',await E(()=>document.querySelectorAll('.e').length===10&&document.querySelectorAll('.e:not(.lock)').length===9));await g.shot('lv-dawn',2);
+await click('Noon');ok('Noon is shut and says why',/Win 6 levels in Dawn/.test(await text()));await click('Dawn');
+const modes=await E(()=>MONSOON.EVENTS.filter(e=>e.di===0&&e.set===1).map(e=>[e.n,e.mode,e.id]));let won=0;
+for(const [n,mode,id] of modes.slice(0,8)){await E(n=>MONSOON.act.run(String(n)),n);await finish(1.6);const s=await E(id=>MONSOON.S.stars[id]||0,id),t=await text();if(s)won++;console.log('    ',id,mode,s,'stars',await E(()=>MONSOON.race.why));if(['check','cargo','chase'].includes(mode))await g.shot('lv-'+mode,0);if(won===6&&s)ok('says that the duel and Noon are open',/duel is open/.test(t)&&/Noon is open/.test(t));if(won===6)break}
+ok('six wins',won===6);await E(()=>MONSOON.act.cont());ok('back in the same set',await E(()=>document.querySelector('.sets .on').textContent==='Dawn'));ok('the duel can be raced',await E(()=>document.querySelectorAll('.e:not(.lock)').length===10));
+await E(n=>MONSOON.act.run(String(n)),modes[9][0]);await finish(1.8);ok('duel gives three stars',await E(()=>MONSOON.S.stars['dock-dawn9']===3));await E(()=>MONSOON.act.cont());await click('Noon');ok('Noon is open',await E(()=>document.querySelectorAll('.e:not(.lock)').length===9));
+ok('captain still needs career stars',await E(()=>{MONSOON.act.pick('0','14');return /Earn 22 stars/.test(document.querySelector('.info').textContent)}));
+await E(()=>MONSOON.home());await click('Free race');await click('Fog');await g.shot('lv-free',1);await E(()=>MONSOON.act.fgo());await g.loaded();ok('free race takes the weather',await E(()=>MONSOON.rc.D.look==='fog'));
+ok('no page errors',!g.errs.length);await g.b.close();process.exit(bad?1:0);

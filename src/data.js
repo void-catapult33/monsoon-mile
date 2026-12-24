@@ -1,5 +1,6 @@
 // Cars, districts, events and story. Everything here is original to this game.
 import {rng,clamp,lerp} from './util.js';
+import {makeExtras,withSky,SKIES} from './extra.js';
 
 /* A performance rating (PR) turns into the numbers the physics uses. A car leans towards speed,
    pull or grip with its `lean`, but two cars with the same PR are about equally quick overall. */
@@ -85,25 +86,34 @@ export const MODES={
  drift:{name:'Drift run',goal:'Score with long slides',how:'Brake and steer to slide. Longer slides score more.'},
  traffic:{name:'Traffic dash',goal:'Squeeze past traffic',how:'Pass close to other cars to score. A crash breaks your chain.'},
  getaway:{name:'Getaway',goal:'Lose the patrol',how:'Reach the finish before they box you in.'},
+ check:{name:'Checkpoints',goal:'Keep the clock alive to the end',how:'Every arch adds seconds. Miss the time and it is over.'},
+ cargo:{name:'Glass cargo',goal:'Deliver it in one piece',how:'You are carrying glass. Every knock breaks some of it.'},
+ chase:{name:'Chase',goal:'Catch the runner',how:'One car has a head start. Reach it before the finish.'},
+ duel:{name:'Duel',goal:'Finish first',how:'One strong rival, one run. Only a win counts.'},
  captain:{name:'Captain',goal:'Beat the captain',how:'One rival, one run. Only a win counts.'},
 };
-/* 15 events in each district, 150 in all. The order mixes the modes, and each district ends on its captain. */
+/* The career: 15 events in each district, 150 in all. The order mixes the modes, and each district ends on its captain. */
 const ORDER=['sprint','sprint','circuit','clock','traffic','sprint','drift','knockout','circuit','getaway','sprint','clock','knockout','circuit','captain'];
 const NAME_A=['Early','Late','Broken','Quiet','Copper','Paper','Second','Borrowed','Salt','Hungry','Blue','Crooked','Lucky','Hollow','Midnight','Loose','Silver','Dusty'],
  NAME_B=['Chai','Signal','Bridge','Lantern','Ferry','Market','Kite','Anchor','Ticket','Shortcut','Whistle','Temple','Tailor','Horn','Corner','Ladder','Umbrella','Parade'];
-export const EVENTS=DISTRICTS.flatMap((d,di)=>{
+export const CAREER=DISTRICTS.flatMap((d,di)=>{
   const r=rng(9001+di*77),used=new Set();
   return ORDER.map((mode,i)=>{
     let name;do name=r.pick(NAME_A)+' '+r.pick(NAME_B);while(used.has(name));used.add(name);
     const t=i/(ORDER.length-1),pr=Math.round(lerp(d.pr[0],d.pr[1],t)),boss=mode==='captain';
     const loop=mode==='circuit'||mode==='knockout';
     const len=boss?3600+di*170:mode==='drift'?2300+di*60:loop?1500+di*55+r.range(0,250):2800+di*190+r.range(0,600);
-    return {id:d.id+i,n:di*15+i,di,i,mode,boss,name:boss?d.captain+'’s run':name,pr,seed:1000*(di+1)+i*37+5,loop,bend:mode==='drift'?1.25:0,laps:mode==='circuit'?(i>9?3:2):mode==='knockout'?3:1,len,
+    return {id:d.id+i,n:di*15+i,di,set:0,i,mode,boss,name:boss?d.captain+'’s run':name,pr,seed:1000*(di+1)+i*37+5,loop,bend:mode==='drift'?1.25:0,laps:mode==='circuit'?(i>9?3:2):mode==='knockout'?3:1,len,
       rivals:boss?1:mode==='knockout'?5:mode==='sprint'||mode==='circuit'?5:0,
       density:mode==='traffic'?1.7:mode==='drift'?0:mode==='circuit'||mode==='knockout'?.25:boss?.7:.75,
       prize:Math.round((900+Math.pow(pr,1.76)*12.6)*(boss?2.6:1)/50)*50};
   });
 });
+/* Every level: the career first, then the 500 extra ones. An id never changes, because saves use it. */
+export const EXTRAS=makeExtras(DISTRICTS,CAREER);
+export const EVENTS=[...CAREER,...EXTRAS];
+/** The district as it looks in this event. */
+export const placeOf=e=>withSky(DISTRICTS[e.di],SKIES[e.set-1]);
 export const STARS_FOR_CAPTAIN=22;   // of the 42 in the 14 earlier events
 
 export const PLAYER_START={coins:4000};

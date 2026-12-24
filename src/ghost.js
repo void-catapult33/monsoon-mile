@@ -4,9 +4,9 @@ import {clamp,lerp,wrapAng} from './util.js';
 const KEY='monsoon-mile-ghosts';
 const RATE=5;          // samples each second
 const FIELDS=5;        // x, y, z, distance along the race (all in cm, as steps), heading (in thousandths)
-const KEEP=90;         // oldest runs are dropped after this many
+const KEEP=300;        // oldest runs are dropped after this many
 /** Races that are decided by time, so a ghost makes sense. */
-export const GHOST_MODES=['sprint','circuit','clock','captain'];
+export const GHOST_MODES=['sprint','circuit','clock','captain','check','duel'];
 
 const toText=a=>{const b=new Uint8Array(a.buffer);let s='';for(let i=0;i<b.length;i+=4096)s+=String.fromCharCode(...b.subarray(i,i+4096));return btoa(s)};
 const fromText=t=>{const s=atob(t),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new Int16Array(b.buffer)};

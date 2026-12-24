@@ -1,5 +1,21 @@
 # Change log
 
+## 0.3.0, 25 December 2026
+
+### New
+
+- **500 extra levels.** Every district has five new sets of ten levels: Dawn, Noon, Cloudburst, Fog and Midnight. Each level has its own road. A computer driver needs about 11.5 hours to drive them all once.
+- **Four new race types:** checkpoints, glass cargo, chase and duel.
+- **Weather in free race.** Pick any of the five skies for any open district.
+- **Five new badges** for the extra levels and duels.
+
+### Better
+
+- The phone keeps up to 300 ghosts instead of 90.
+- New tests make sure the career never changes, so old stars, best times and ghosts stay right.
+
+Progress from older versions is kept. Install the new app over the old one.
+
 ## 0.2.0, 24 December 2026
 
 ### New

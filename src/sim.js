@@ -142,12 +142,14 @@ export class Race{
     this.cops=[];
     if(ev.mode==='getaway'){for(let i=0;i<3;i++){const c=makeCar({kind:'cop',name:'Patrol',stats:statsFor(ev.pr+10),def:{body:'cop'},L:4.6,W:1.86,side:i%2?1:-1,act:3+i*1.6,lunge:0});putCar(T,c,Math.max(6,T.start-14-i*9+20),[0,-3,3][i]);this.cops.push(c);this.cars.push(c)}
       this.blocks=[];for(let s=T.start+500;s<T.finish-250;s+=430+this.r()*220){const gap=lerp(-T.hw+3,T.hw-3,this.r());for(let d=-T.hw+2.3;d<=T.hw-2;d+=4.7)if(Math.abs(d-gap)>3.6)this.blocks.push({s,d,v:0,vs:0,L:1.9,W:4.6,block:true,gone:false,yaw:Math.PI/2+(this.r()-.5)*.3})}}
+    if(ev.mode==='chase'){const c=riv[0];putCar(T,c,T.start+24+ev.lead,0);c.prog=c.s;c.v=16;c.react=0}
+    if(ev.gates){this.gate=0;this.left=ev.budget}
     this.makeTraffic();
     this.barriers=this.blocks||[];
   }
   emit(k,c,v){this.events.push([k,c,v]);if(this.onEvent)this.onEvent(k,c,v)}
   gap(ds){const L=this.T.len;if(this.T.closed){if(ds>L/2)ds-=L;if(ds<-L/2)ds+=L}return ds}
-  rubber(c){if(!this.me||this.net||this.ev.mode==='captain'&&false)return 1;return 1+clamp((this.me.prog-c.prog)/350,-1,1)*(this.ev.mode==='captain'?.045:.055)}
+  rubber(c){if(!this.me||this.net||this.ev.mode==='chase')return 1;return 1+clamp((this.me.prog-c.prog)/350,-1,1)*(this.ev.rivals===1?.045:.055)}
   makeTraffic(){
     const {T,ev}=this,r=rng((ev.seed||1)*71+3);this.traffic=[];if(!ev.density)return;
     const L=LANES[T.lanes],span=T.len;
@@ -168,7 +170,7 @@ export class Race{
     const idle={steer:0,gas:false,brake:false,nitro:false},go=this.t>=0;
     this.obstacles=[...this.cars.filter(c=>!c.out),...this.traffic,...this.barriers];
     for(const c of this.cars){if(c.out){continue}
-      if(c.kind==='me'){let i=go?inputs[this.mine.indexOf(c)]||idle:idle;if(c.done)i=autopilot(T,c,.7);if(go||c.done)drive(T,c,i,dt,this.help,(k,a,v)=>this.emit(k,a,v))}
+      if(c.kind==='me'){let i=go?inputs[this.mine.indexOf(c)]||idle:idle;if(c.done)i=autopilot(T,c,.7);if(go||c.done)drive(T,c,i,dt,this.help,(k,a,v)=>{if(k==='wall')this.crack(a,clamp(v*.006,.02,.07));this.emit(k,a,v)})}
       else if(c.kind==='ai'){if(go&&this.t>(c.react||0))rival(this,c,dt)}
       else if(c.kind==='cop'){if(go)patrol(this,c,dt)}
       else if(c.kind==='net')this.ghost(c,dt);
@@ -193,10 +195,10 @@ export class Race{
     const ds=this.gap(b.s-a.s);if(Math.abs(ds)>5)return;const dd=b.d-a.d,ps=(a.L+b.L)/2*.94-Math.abs(ds),pd=(a.W+b.W)/2*.98-Math.abs(dd);if(ps<=0||pd<=0)return;
     const va=a.v,vb=b.v,rel=va-vb,me=a.kind==='me'?a:b.kind==='me'?b:null,ot=me===a?b:a;
     if(pd<ps*.8){const g=dd>=0?1:-1;this.shove(a,-g*pd*.5,0,-g*1.4);this.shove(b,g*pd*.5,0,g*1.4);
-      if(me&&me.hitT<=0){me.hitT=.6;this.emit('rub',me,3);if(ot.kind==='cop')this.hurt(me,.008)}}
+      if(me&&me.hitT<=0){me.hitT=.6;this.emit('rub',me,3);if(ot.kind==='cop')this.hurt(me,.008);this.crack(me,.05)}}
     else{const g=ds>=0?1:-1,push=ps*.5;
       if(rel*g>0){this.shove(a,0,-rel*.55,0);this.shove(b,0,rel*.55,0);
-        if(me&&me.hitT<=0){me.hitT=.5;this.emit('hit',me,Math.abs(rel));if(ot.kind==='cop')this.hurt(me,.014+Math.abs(rel)*.0014)}
+        if(me&&me.hitT<=0){me.hitT=.5;this.emit('hit',me,Math.abs(rel));if(ot.kind==='cop')this.hurt(me,.014+Math.abs(rel)*.0014);this.crack(me,.08)}
         const f=g>0?b:a;if(f.kind==='ai'&&Math.abs(rel)>7){f.spin=(this.r()-.5)*.9;f.stun=.5}}
       this.slide(a,-g*push);this.slide(b,g*push)}
   }
@@ -205,14 +207,16 @@ export class Race{
     const ds=this.gap(t.s-a.s);if(Math.abs(ds)>9)return;const dd=t.d-a.d,ps=(a.L+t.L)/2*.93-Math.abs(ds),pd=(a.W+t.W)/2*.95-Math.abs(dd);if(ps<=0||pd<=0)return;
     const rel=a.v-(t.vs||0);
     if(pd<ps*.45&&Math.abs(dd)>.3){const g=dd>=0?1:-1;this.shove(a,-g*pd,-a.v*.05,-g*2);if(t.traffic){t.d0t=0}
-      if(a.kind==='me'&&a.hitT<=0){a.hitT=.4;this.emit('rub',a,4);this.breakChain(a);if(this.ev.mode==='getaway')this.hurt(a,.015)}return}
+      if(a.kind==='me'&&a.hitT<=0){a.hitT=.4;this.emit('rub',a,4);this.breakChain(a);if(this.ev.mode==='getaway')this.hurt(a,.015);this.crack(a,.06)}return}
     const heavy=t.type==='bus'||t.type==='truck'?1:t.block?.35:.55;
     if(a.kind==='cop'){a.stun=1;a.v*=.6}else{const lose=clamp(rel*heavy,0,a.v*.82);this.shove(a,0,-lose,0);a.stun=.35;a.drift=0;a.boost=false;
-      if(a.hitT<=0){a.hitT=.6;this.emit('crash',a,Math.abs(rel));this.breakChain(a);if(this.ev.mode==='getaway')this.hurt(a,.036)}}
+      if(a.hitT<=0){a.hitT=.6;this.emit('crash',a,Math.abs(rel));this.breakChain(a);if(this.ev.mode==='getaway')this.hurt(a,.036);this.crack(a,.11)}}
     t.hit=3.2;t.hs=(t.vs||0)+rel*(heavy===1?.35:.8);t.hd=(dd>=0?1:-1)*(2+rel*.09)*(heavy===1?.4:1);t.hw=(this.r()-.5)*rel*(heavy===1?.03:.16);t.spinA=t.spinA||0;t.up=0;t.uv=heavy===1?1:Math.min(5.5,rel*.09);
     if(t.block){t.gone=true;t.hitAway=true}
   }
   hurt(c,k){if(this.ev.mode!=='getaway')return;c.health=Math.max(0,c.health-k);if(c.health<=0&&!this.over)this.end('wrecked')}
+  /** Glass cargo: every knock costs some of the load. */
+  crack(c,k){if(this.ev.mode!=='cargo'||c!==this.me||c.done)return;c.health=Math.max(0,c.health-k);if(c.health<=0&&!this.over)this.end('broken')}
   breakChain(c){if(c!==this.me)return;this.near.chain=0;this.driftPts.now=0}
   tricks(c,dt){
     // close passes and slipstream
@@ -239,12 +243,19 @@ export class Race{
       if(this.cutT<=0){if(this.cutN===undefined){this.cutN=0;this.cutT=(ev.cut||20)*1.35}
         else if(live.length>1){this.cutT=ev.cut||20;const last=live[live.length-1];last.out=true;last.outAt=this.t;last.done=last.done||false;this.emit('cut',last);if(last===this.me)return this.end('cut');if(live.length===2)return this.end('won')}}
     }
+    if(ev.gates&&!this.me.done&&!this.over){this.left-=dt;
+      while(this.gate<ev.gates.length&&this.me.prog>=ev.gates[this.gate]){this.gate++;this.left+=ev.gain;this.emit('gate',this.me,ev.gain)}
+      if(this.left<=0)return this.end('late')}
+    if(ev.mode==='chase'&&!this.over){const run=this.cars.find(c=>c.kind==='ai');this.lead=run.prog-this.me.prog;
+      if(this.lead<5.5){this.caughtAt=(this.me.prog-T0(this))/(this.goal-T0(this));return this.end('caught')}
+      if(run.prog>=this.goal)return this.end('lost')}
     if(ev.limit&&this.t>ev.limit&&!this.me.done&&!this.over)return this.end('late');
     if(!this.over&&this.mine.length&&this.mine.every(c=>c.done))this.end('done');
   }
   end(why){if(this.over)return;this.over=true;this.why=why;this.place=this.rank().indexOf(this.me)+1;this.emit('over',this.me,why)}
 }
 
+const T0=R=>R.T.start+24;
 /** How long a strong run takes on this road with this rating. Sets targets for clock and knockout. */
 export function parTime(T,ev,pr=ev.pr){
   const e={...ev,density:0,mode:'sprint'},R=new Race({T,ev:e,players:[],rivals:[{stats:statsFor(pr),skill:1,name:''}]});R.rubber=()=>1;R.rules=()=>{};
@@ -257,22 +268,28 @@ export function prepare(T,ev){
   if(ev.mode==='knockout')ev.cut=par/5.9;
   if(ev.mode==='drift'){let turn=0;for(const k of T.k)turn+=Math.abs(k)*STEP;const b=(turn*85+T.len*.12)*(1+ev.pr/120);ev.targets=[b*.5,b,b*1.7].map(v=>Math.round(v/50)*50)}
   if(ev.mode==='traffic'){const b=T.len*.55*(1+ev.pr/300);ev.targets=[b*.5,b,b*1.7].map(v=>Math.round(v/50)*50)}
+  if(ev.mode==='check'){const from=T.start+24,n=Math.max(4,Math.round((T.finish-from)/620)),leg=(T.finish-from)/n;
+    ev.gates=Array.from({length:n-1},(_,i)=>from+leg*(i+1));ev.gain=Math.ceil(par/n*1.25);ev.budget=Math.ceil(par/n*1.25+6);ev.targets=[par*1.7,par*1.22,par*1.1]}
+  if(ev.mode==='cargo'){ev.targets=[.01,.4,.75];ev.limit=par*1.75}
+  if(ev.mode==='chase')ev.lead=Math.round(70+(T.finish-T.start)*.028);
   return ev;
 }
 export function starsFor(R){
   const m=R.ev.mode,c=R.me,w=R.why;
-  if(m==='clock')return w==='done'?(c.time<=R.ev.targets[2]?3:c.time<=R.ev.targets[1]?2:1):0;
+  if(m==='clock'||m==='check')return w==='done'?(c.time<=R.ev.targets[2]?3:c.time<=R.ev.targets[1]?2:1):0;
   if(m==='drift'||m==='traffic'){const s=c.score;return w==='done'?R.ev.targets.filter(t=>s>=t).length:0}
   if(m==='getaway')return w==='done'?(c.health>.6?3:c.health>.3?2:1):0;
-  if(m==='captain')return R.place===1&&w!=='late'?3:0;
+  if(m==='cargo')return w==='done'?R.ev.targets.filter(t=>c.health>=t-1e-6).length:0;
+  if(m==='chase')return w==='caught'?(R.caughtAt<.55?3:R.caughtAt<.8?2:1):0;
+  if(m==='captain'||m==='duel')return R.place===1&&w!=='late'?3:0;
   return R.place<=3?4-R.place:0;
 }
 /** The other drivers in a career event. */
 const NAMES=['Pinto','Jaya','Kabir','Meenu','Arjun','Lata','Farhan','Sunny','Devika','Oomen','Tashi','Rekha','Imran','Gauri','Bittu','Noor','Vikram','Malli','Joseph','Pari'];
 export function rivalsFor(ev,D,CARS,seed=0){
   const r=rng(ev.seed*5+11+seed),pool=[...NAMES],out=[];
-  for(let i=0;i<ev.rivals;i++){const boss=ev.boss,t=ev.rivals<2?1:1-i/(ev.rivals-1),pr=ev.pr+(boss?-3:-9+t*8)-(ev.di===0?4:ev.di===1?2:0);
+  for(let i=0;i<ev.rivals;i++){const boss=ev.boss,run=ev.mode==='chase',t=ev.rivals<2?1:1-i/(ev.rivals-1),pr=ev.pr+(boss?-3:run?-8:ev.final?-4:-9+t*8)-(ev.di===0?4:ev.di===1?2:0);
     const near=[...CARS].filter(c=>c.id!=='kaveri').sort((a,b)=>Math.abs(a.pr+8-pr)-Math.abs(b.pr+8-pr)).slice(0,4),def=boss?CARS.find(c=>c.id===D.car):r.pick(near);
-    out.push({name:boss?D.captain:pool.splice(r.int(0,pool.length-1),1)[0],def,stats:statsFor(pr),skill:boss?.985:.90+t*.075,react:.05+r()*.35,look:{paint:boss?def.paint:null,seed:r.int(0,99),decal:boss?'garland':r.pick(['none','none','twin','flash','wave','check']),rim:r.int(0,3),glow:''},L:def.dim[0],W:def.dim[1]})}
+    out.push({name:boss?D.captain:pool.splice(r.int(0,pool.length-1),1)[0],def,stats:statsFor(pr),skill:boss||ev.final?.985:run?.915:.90+t*.075,react:.05+r()*.35,look:{paint:boss?def.paint:null,seed:r.int(0,99),decal:boss?'garland':r.pick(['none','none','twin','flash','wave','check']),rim:r.int(0,3),glow:''},L:def.dim[0],W:def.dim[1]})}
   return out;
 }

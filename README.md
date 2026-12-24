@@ -8,7 +8,7 @@
 
 An original 3D street racing game for Android phones and the browser.
 
-[Download the app](download/MonsoonMile-0.2.0.apk) · [What is new](CHANGELOG.md) · [Build it yourself](#build-it-yourself)
+[Download the app](download/MonsoonMile-0.3.0.apk) · [What is new](CHANGELOG.md) · [Build it yourself](#build-it-yourself)
 
 ![Racing through the storm on Lower Causeway](docs/images/flood.jpg)
 
@@ -26,6 +26,7 @@ The whole game is about 0.3 MB. The roads, buildings, cars, music and sounds are
 - [How to play](#how-to-play)
 - [Race a friend](#race-a-friend)
 - [Graphics levels](#graphics-levels)
+- [Extra levels](#extra-levels)
 - [Districts](#districts)
 - [Cars](#cars)
 - [Build it yourself](#build-it-yourself)
@@ -36,25 +37,26 @@ The whole game is about 0.3 MB. The roads, buildings, cars, music and sounds are
 
 ## Install
 
-1. On your Android phone, open [`download/MonsoonMile-0.2.0.apk`](download/MonsoonMile-0.2.0.apk) and download it.
+1. On your Android phone, open [`download/MonsoonMile-0.3.0.apk`](download/MonsoonMile-0.3.0.apk) and download it.
 2. Open the file and allow the install when Android asks.
 3. Turn the phone sideways and play.
 
-You need Android 8 or newer. Updating from 0.1.0 keeps your progress.
+You need Android 8 or newer. Updating from an older version keeps your progress.
 
 ## What is in it
 
 | | |
 |---|---|
+| **650 levels** | A career of 150 events and 500 extra levels in new light and weather. |
 | **Long career** | 150 events in ten districts, with a story and a rival captain in each. One pass is about 3.5 hours of driving, before replays. |
-| **Eight race types** | Sprint, circuit, knockout, beat the clock, drift run, traffic dash, getaway and captain races. |
+| **Twelve race types** | Sprint, circuit, knockout, beat the clock, drift run, traffic dash, getaway, captain, checkpoints, glass cargo, chase and duel. |
 | **Car store** | 20 cars in five classes, bought with coins you win. Test drive any car first. |
 | **Garage** | Six tuning steps each for engine, gearbox, tyres and nitro, plus 16 paints, decals, wheels and underglow. |
 | **Your ghost** | Race against your own best run and see the gap in seconds. |
 | **Daily race** | A new road and a borrowed car every day, the same for everyone. |
-| **18 badges** | Extra goals that pay coins. |
+| **23 badges** | Extra goals that pay coins. |
 | **Friend races** | Up to four phones on one Wi-Fi or hotspot, or two players on one phone. |
-| **Free race** | Any open district with a new road each time, and an endless road with no finish line. |
+| **Free race** | Any open district in any weather with a new road each time, and an endless road with no finish line. |
 | **Graphics that fit the phone** | Four levels, picked and adjusted automatically. |
 
 ## Pictures
@@ -110,6 +112,33 @@ The gas is automatic unless you turn that off in Settings.
 | Smooth edges | No | No | Yes | Yes |
 | How far you see | 330 m | 480 m | 650 m | 900 m |
 | Rain streaks | 350 | 700 | 1,300 | 2,200 |
+
+## Extra levels
+
+Every district has five extra sets of ten levels. The buildings are the same, but the roads, light and weather are new.
+
+| Set | What it is like | Opens when you |
+|---|---|---|
+| Dawn | First light and long shadows | Win 3 career events in the district |
+| Noon | White heat and hard shadows | Win 6 Dawn levels |
+| Cloudburst | Heavy rain, thunder and a shining road | Win 6 Noon levels |
+| Fog | You hear the traffic before you see it | Win 6 Cloudburst levels |
+| Midnight | Street lamps and stars | Win 6 Fog levels |
+
+You can play the first nine levels of a set in any order. Win six and the duel opens too. Extra levels never block the career, and the captain still asks for 22 career stars.
+
+| | |
+|---|---|
+| ![Dawn at Tower Mile](docs/images/sky-dawn.jpg) | ![Noon on Pillar Road](docs/images/sky-noon.jpg) |
+| ![Cloudburst in Purani Bazaar](docs/images/sky-rain.jpg) | ![Fog on Marine Sweep](docs/images/sky-fog.jpg) |
+| ![Glass cargo across the White Rann](docs/images/cargo.jpg) | ![A chase at midnight](docs/images/chase.jpg) |
+
+Four race types appear only here:
+
+- **Checkpoints:** every arch adds seconds to the clock.
+- **Glass cargo:** every knock breaks some of the load. Deliver enough of it.
+- **Chase:** a runner has a head start. Catch them before the finish.
+- **Duel:** one strong rival, and only a win counts.
 
 ## Districts
 
@@ -203,6 +232,7 @@ The app is written to `android/out/MonsoonMile.apk`. An app signed with your own
 | `src/stage.js`, `view.js` | The race scene, camera, particles and screen effects |
 | `src/quality.js` | The four graphics levels and the automatic choice |
 | `src/data.js` | Cars, prices, districts, events and story |
+| `src/extra.js` | The 500 extra levels and the five skies |
 | `src/ghost.js`, `daily.js`, `badges.js`, `backup.js` | Ghosts, the daily race, badges and progress codes |
 | `src/net.js` | What phones in a friend room say to each other |
 | `src/audio.js` | Engine sounds, effects and music |
@@ -218,7 +248,7 @@ Roads, traffic and city blocks come from seeded random numbers, so the same seed
 npm test                              # about 5 seconds, no browser needed
 npm i --no-save playwright && npx playwright install chromium
 npm run build && npm run check        # plays the game through its real buttons
-npm run balance                       # a computer driver runs all 150 events, takes minutes
+npm run balance                       # a computer driver runs all 650 levels, takes minutes
 ```
 
 ## What still needs testing
