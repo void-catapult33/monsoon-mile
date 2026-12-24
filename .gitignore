@@ -1,0 +1,12 @@
+node_modules/
+www/
+shots/
+tools/*.bundle.js
+android/out/
+android/assets/
+
+# signing keys never go in
+*.jks
+*.keystore
+key.properties
+android-signing/
