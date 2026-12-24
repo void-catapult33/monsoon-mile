@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds the signed APK. Needs JDK 17 or newer, and:
-#   ANDROID_JAR   platform 36 android.jar
+#   ANDROID_JAR   Android platform 36 android.jar
 #   BUILD_TOOLS   Android build-tools folder (36 or newer)
 #   KEY_DIR       folder with monsoonmile.jks and key.properties
 set -euo pipefail

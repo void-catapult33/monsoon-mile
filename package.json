@@ -1,19 +1,20 @@
 {
-  "name": "game",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "monsoon-mile",
+  "version": "0.2.0",
+  "private": true,
+  "description": "An original 3D street racing game for Android phones and the browser",
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "node build.mjs",
+    "test": "node --test test/game.test.mjs",
+    "check": "node tools/check.mjs && node tools/extras.mjs && node tools/net.mjs",
+    "balance": "node tools/balance.mjs",
+    "screens": "node tools/screens.mjs"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "@fontsource/hind": "^5.3.1",
     "@fontsource/teko": "^5.3.1",
     "esbuild": "^0.28.2",
     "three": "^0.188.0"
-  },
-  "type": "module"
+  }
 }

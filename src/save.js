@@ -1,11 +1,13 @@
 // Progress on this phone.
 import {CARS,EVENTS,STARS_FOR_CAPTAIN,PLAYER_START,tunedStats,carById} from './data.js';
 const KEY='monsoon-mile-1';
-const fresh=()=>({v:1,name:'',coins:PLAYER_START.coins,car:'chikoo',own:{chikoo:{up:{},look:{}}},stars:{},best:{},told:[],parts:{},far:0,set:{gfx:'auto',steer:'buttons',sens:1,help:.6,gas:true,vol:.8,mus:.5,cam:0,vib:true},auto:null,stats:{races:0,wins:0,km:0}});
+const fresh=()=>({v:1,name:'',coins:PLAYER_START.coins,car:'chikoo',own:{chikoo:{up:{},look:{}}},stars:{},best:{},told:[],parts:{},far:0,set:{gfx:'auto',steer:'buttons',sens:1,help:.6,gas:true,vol:.8,mus:.5,cam:0,vib:true,ghost:true,fps:false},auto:null,badges:{},day:{date:0,stars:0,n:0,best:0},stats:{races:0,wins:0,km:0,clean:0,chain:0,slide:0,ghosts:0,escapes:0,duels:0}});
 export const S=fresh();
-export function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1){Object.assign(S,o);S.set={...fresh().set,...o.set};S.stats={...fresh().stats,...o.stats};for(const k in S.own)if(!CARS.some(c=>c.id===k))delete S.own[k];if(!S.own.chikoo)S.own.chikoo={up:{},look:{}};if(!S.own[S.car])S.car='chikoo'}}catch(e){}}
+export function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1){Object.assign(S,o);S.set={...fresh().set,...o.set};S.stats={...fresh().stats,...o.stats};S.day={...fresh().day,...o.day};S.badges={...o.badges};for(const k in S.own)if(!CARS.some(c=>c.id===k))delete S.own[k];if(!S.own.chikoo)S.own.chikoo={up:{},look:{}};if(!S.own[S.car])S.car='chikoo'}}catch(e){}}
 export function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 export function wipe(){for(const k in S)delete S[k];Object.assign(S,fresh());store()}
+/** Swap in progress from another phone. Settings stay as they are on this one. */
+export function replaceWith(o){const set=S.set,auto=S.auto;for(const k in S)delete S[k];Object.assign(S,fresh(),o,{set,auto});store()}
 export const mine=(id=S.car)=>S.own[id]||{up:{},look:{}};
 export const statsOf=(id=S.car)=>tunedStats(carById(id),mine(id).up);
 export const lookOf=(id=S.car)=>({paint:carById(id).paint,decal:'none',rim:0,glow:'',...mine(id).look});

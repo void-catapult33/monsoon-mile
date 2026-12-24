@@ -1,0 +1,8 @@
+// Plays real races through the real screens: node tools/play.mjs quality act arg name [seconds]
+import {open,save} from './lib.mjs';const [,,gfx,list]=process.argv;const told=['intro'];const stars={};for(let d=0;d<10;d++)for(let i=0;i<15;i++)stars[['dock','bazaar','marine','tea','metro','salt','ghat','sky','flood','mile'][d]+i]=1;
+const g=await open({save:save(gfx,{stars,told:['intro',...['dock','bazaar','marine','tea','metro','salt','ghat','sky','flood','mile'].map(x=>'before:'+x)],coins:9e6,own:{chikoo:{up:{},look:{}},samudra:{up:{engine:2,gear:2},look:{decal:'wave',glow:'#19e0c2'}},cheetal:{up:{},look:{}}},car:'samudra'})});
+await g.p.evaluate(()=>{window.drive=(sec,draw=true)=>{const M=MONSOON,R=()=>M.race;M.input.read=p=>M.autopilot(R().T,R().mine[p],1);for(let i=0;i<sec*30&&R()&&!M.rc.shown;i++){const r=R(),n=2;for(let k=0;k<n;k++)r.step(1/60,r.mine.map((_,p)=>M.input.read(p)))}return R()?R().t:null}});
+for(const x of list.split(',')){const [a,v,name,t]=x.split(':');await g.act(a,...(v?v.split('|'):[]));await g.loaded();await g.p.evaluate(()=>{MONSOON.rc.net||MONSOON.setPaused(false)});
+ await g.p.evaluate(t=>drive(t),+(t||12));await g.shot(name,14);console.log(name,await g.p.evaluate(()=>{const R=MONSOON.race,i=MONSOON.view.r.info.render;return `t ${R.t.toFixed(1)} place ${R.rank().indexOf(R.me)+1} draws ${i.calls} tris ${i.triangles}`}));
+ await g.p.evaluate(()=>drive(500));await g.p.waitForFunction('MONSOON.rc&&MONSOON.rc.shown',null,{timeout:20000}).catch(()=>console.log(name,'no result'));await g.shot(name+'-end');console.log(name,await g.p.evaluate(()=>MONSOON.race&&MONSOON.race.why+' '+document.querySelector('.sheet h2')?.textContent))}
+console.log('errors',g.errs.length);await g.b.close();

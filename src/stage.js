@@ -31,18 +31,33 @@ export class Stage{
       if(c.scrape&&c.v>9&&Math.random()<.8*rate){const sd=c.d>0?1:-1;F.add(c.x-c.tz*sd*.9,c.y+.4,c.z+c.tx*sd*.9,c.vx*.7+(Math.random()-.5)*4,1+Math.random()*2,c.vz*.7+(Math.random()-.5)*4,.35,.07,0,[5,2.6,.7],1,1,9)}}
     // traffic
     const cnt={};for(const k in this.traffic)cnt[k]=0;const me=R.me||R.cars[0],lim=Math.min(this.world.view,380);
-    for(const c of R.traffic){if(c.gone)continue;const g=R.gap(c.s-me.s);if(Math.abs(g)>lim&&R.mine.length<2||Math.abs(g)>lim)continue;const [a,b,max]=this.traffic[c.type];if(cnt[c.type]>=max)continue;place(R.T,c.s,c.d,Pp);const yaw=Math.atan2(Pp.tx,Pp.tz)+(c.dir<0?Math.PI:0)+(c.spinA||0);Eu.set(-Math.atan(Pp.gr)*c.dir,yaw,c.up>0?c.up*.35*Math.sign(c.hd):0);M4.compose(V1.set(Pp.x,Pp.y+(c.up||0),Pp.z),Qt.setFromEuler(Eu),ONE);const i=cnt[c.type]++;a.setMatrixAt(i,M4);b.setMatrixAt(i,M4);a.setColorAt(i,C.set(c.type==='rick'?['#1f8a4c','#1f8a4c','#e9b20c','#2f6d8a'][c.col%4]:c.type==='bus'?['#c8302a','#1f6f8a','#2f7d4f'][c.col%3]:c.type==='truck'?['#d9542b','#1f6f8a','#c9356b'][c.col%3]:TRAFFIC_COL[c.col]));if(Math.abs(g)<120)put(Pp.x,Pp.y,Pp.z,yaw,0,c.W,c.L)}
+    for(const c of R.traffic){if(c.gone)continue;const g=R.gap(c.s-me.s);if(Math.abs(g)>lim&&R.mine.length<2||Math.abs(g)>lim)continue;const [a,b,max]=this.traffic[c.type];if(cnt[c.type]>=max)continue;place(R.T,c.s,c.d,Pp);const yaw=Math.atan2(Pp.tx,Pp.tz)+(c.dir<0?Math.PI:0)+(c.spinA||0);if(R.mine.length<2&&Math.abs(g)<22&&this.inTheWay(c,yaw,me))continue;Eu.set(-Math.atan(Pp.gr)*c.dir,yaw,c.up>0?c.up*.35*Math.sign(c.hd):0);M4.compose(V1.set(Pp.x,Pp.y+(c.up||0),Pp.z),Qt.setFromEuler(Eu),ONE);const i=cnt[c.type]++;a.setMatrixAt(i,M4);b.setMatrixAt(i,M4);a.setColorAt(i,C.set(c.type==='rick'?['#1f8a4c','#1f8a4c','#e9b20c','#2f6d8a'][c.col%4]:c.type==='bus'?['#c8302a','#1f6f8a','#2f7d4f'][c.col%3]:c.type==='truck'?['#d9542b','#1f6f8a','#c9356b'][c.col%3]:TRAFFIC_COL[c.col]));if(Math.abs(g)<120)put(Pp.x,Pp.y,Pp.z,yaw,0,c.W,c.L)}
     for(const k in this.traffic){const [a,b]=this.traffic[k];a.count=b.count=cnt[k];a.instanceMatrix.needsUpdate=b.instanceMatrix.needsUpdate=true;a.instanceColor.needsUpdate=true}
     if(this.blocks)for(const [b,m] of this.blocks){if(b.hitAway){m.group.position.y+=dt*9;m.group.position.x+=dt*14*(b.d>0?-1:1);m.group.rotation.z+=dt*4;b.fly=(b.fly||0)+dt;if(b.fly>1.4)m.group.visible=false}else m.siren&&(m.siren[0].material.color.setRGB(Math.sin(t*13)>0?6:.2,.05,.05),m.siren[1].material.color.setRGB(.05,.1,Math.sin(t*13)>0?.3:7))}
+    if(this.ghost)this.moveGhost(t);
     this.shade.count=n;this.shade.instanceMatrix.needsUpdate=true;
     if(this.beams)R.mine.forEach((c,i)=>{const b=this.beams[i];b.position.set(c.x,c.y,c.z);b.rotation.set(-Math.atan(c.gr||0),c.yaw,0,'YXZ')});
     if(this.spot&&me){const s=Math.sin(me.yaw),k=Math.cos(me.yaw);this.spot.position.set(me.x+s*1.6,me.y+.9,me.z+k*1.6);this.spot.target.position.set(me.x+s*22,me.y+.1+(me.gr||0)*22,me.z+k*22);this.spot.target.updateMatrixWorld()}
     F.update(dt);this.hit=Math.max(0,this.hit-dt*1.8);const top=me?.stats?.top||60;this.blur=damp(this.blur,me?.boost?1.25:clamp((me?.v||0)/top-.72,0,.3)*1.6,5,dt)}
+  /** True when a car is between the camera and the player, where it would fill the screen. */
+  inTheWay(c,yaw,me){
+    const cam=this.view.cams[0].cam.position,s=Math.sin(yaw),k=Math.cos(yaw);
+    for(let i=0;i<4;i++){const u=i/5,dx=lerp(cam.x,me.x,u)-Pp.x,dz=lerp(cam.z,me.z,u)-Pp.z;if(Math.abs(dx*s+dz*k)<c.L/2+.9&&Math.abs(dx*k-dz*s)<c.W/2+.5)return true}
+    return false}
+  /** Your best run: the same car as one flat, see-through colour. */
+  setGhost(replay,def,look){
+    const m=new CarModel(def,look,{...this.q,shadow:0,carDetail:0});this.ghost=replay;this.ghostPos={};this.ghostCar=m;
+    this.ghostMat=new THREE.MeshBasicMaterial({color:'#5fe3d0',transparent:true,opacity:.34,depthWrite:false});
+    m.group.traverse(o=>{if(o.isMesh)o.material=this.ghostMat});if(m.glow)m.glow.visible=false;m.group.visible=false;this.scene.add(m.group)}
+  moveGhost(t){
+    const R=this.R,g=this.ghost.at(R.t,this.ghostPos),m=this.ghostCar,me=R.me,far=Math.hypot(g.x-me.x,g.z-me.z);
+    // it fades out when it is on top of you, so it never hides the road
+    this.ghostMat.opacity=.34*clamp((far-2.5)/6,0,1);m.group.visible=!g.over&&far>2.6&&far<this.world.view;if(m.group.visible)m.update(g,1/60,t)}
   /** chase: draw from the players' cameras */
   render(dt,shots){const w=this.world,s=shots[0];w.update(dt,s.cam,s.focus||this.R?.me||s.cam.position,s.vel);
     for(const x of shots)x.before=h=>{if(w.pxU)w.pxU.value=h;this.fx.px.value=h;w.dome.position.copy(x.cam.position);if(w.rainU)w.rainU.cam.value.copy(x.cam.position)};
     this.view.draw(this.scene,shots,{blur:shots.length>1?0:this.blur,hit:shots.length>1?0:this.hit,ex:this.D.night>.5?1.12:1,bloom:lerp(.32,.6,this.D.night)})}
-  dispose(){this.world.dispose();this.fx.dispose();for(const [,m] of this.models)m.dispose();if(this.blocks)for(const [,m] of this.blocks)m.dispose();for(const k in this.traffic)for(const o of this.traffic[k].slice(0,2))o.dispose();this.shade&&this.shade.dispose();this.tm&&this.tm.dispose();this.tl&&this.tl.dispose()}
+  dispose(){this.world.dispose();this.fx.dispose();for(const [,m] of this.models)m.dispose();if(this.ghostCar){this.ghostCar.dispose();this.ghostMat.dispose()}if(this.blocks)for(const [,m] of this.blocks)m.dispose();for(const k in this.traffic)for(const o of this.traffic[k].slice(0,2))o.dispose();this.shade&&this.shade.dispose();this.tm&&this.tm.dispose();this.tl&&this.tl.dispose()}
 }
 const C=new THREE.Color();let bl,bm;
 function blob(){if(bl)return bl;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.filter='none';for(let i=0;i<14;i++){g.fillStyle='rgba(255,255,255,.115)';const p=1+i*1.25;g.beginPath();g.roundRect(p,p,64-2*p,64-2*p,18-i);g.fill()}return bl=new THREE.CanvasTexture(c)}
